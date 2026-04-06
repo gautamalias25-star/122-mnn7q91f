@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>122</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow%20Condensed:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050608;--bg2:#0a0d10;--card:#0f1318;--line:#1e2830;
+  --tx:#f2f8ff;--mu:rgba(138,170,187,1);
+  --brand:#c8ff3e;--sc:#4af3a0;--ac:#ffe05a;
+  --sh:0 32px 80px rgba(0,0,0,.45);
+  --r:26px;--rsm:18px;--rxs:12px;
+  --container:min(1180px,calc(100vw - 40px));
+  --df:"Barlow Condensed",Inter,ui-sans-serif,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#050608;color:var(--tx);font-family:var(--df);overflow-x:hidden;min-height:100vh}
+::selection{background:rgba(200,255,62,0.3);color:var(--tx)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0a0d10}::-webkit-scrollbar-thumb{background:#1e2830;border-radius:2px}
+a{text-decoration:none;color:inherit}img{max-width:100%}
+
+/* CURSOR */
+#cur{position:fixed;width:14px;height:14px;border-radius:50%;background:#c8ff3e;pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);transition:transform .1s,opacity .2s,width .2s,height .2s;
+  box-shadow:0 0 16px rgba(200,255,62,0.6);opacity:0}
+#cur2{position:fixed;width:40px;height:40px;border-radius:50%;border:1px solid rgba(200,255,62,0.35);pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);transition:left .12s,top .12s,opacity .2s;opacity:0}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:#050608;z-index:9000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;transition:opacity .6s}
+.ldr-ring{width:100px;height:100px;border-radius:50%;border:2px solid rgba(200,255,62,0.15);border-top-color:#c8ff3e;animation:spin 1.2s linear infinite;display:flex;align-items:center;justify-content:center}
+.ldr-text{font-size:36px;font-weight:900;letter-spacing:-.06em;background:linear-gradient(135deg,#c8ff3e,#4af3a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ldr-sub{font-size:13px;color:var(--mu);letter-spacing:.14em;text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* PROGRESS BAR */
+#prog{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#c8ff3e,#4af3a0);z-index:8000;width:0;transition:width .1s}
+
+/* NAVBAR */
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:var(--container);z-index:500;
+  display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+  border-radius:var(--rsm);background:rgba(10,13,16,0.65);backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,0.07);transition:all .3s}
+nav.scrolled{background:rgba(10,13,16,0.92);box-shadow:0 8px 40px rgba(0,0,0,.4)}
+.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:18px;letter-spacing:-.04em}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,rgba(200,255,62,0.22),rgba(74,243,160,0.18));
+  border:1px solid rgba(200,255,62,0.2);display:grid;place-items:center;font-size:16px;font-weight:900;color:#c8ff3e}
+.nav-links{display:flex;gap:24px;font-size:13.5px;color:var(--mu)}
+.nav-links a:hover{color:var(--tx);transition:color .2s}
+.nav-cta{padding:10px 20px;border-radius:999px;background:linear-gradient(135deg,#c8ff3e,#4af3a0);
+  color:#050608;font-weight:800;font-size:13px;transition:opacity .2s,transform .2s}
+.nav-cta:hover{opacity:.88;transform:translateY(-1px)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}
+.hamburger span{display:block;width:22px;height:2px;background:var(--tx);border-radius:2px;transition:all .3s}
+.nav-drawer{display:none;position:fixed;top:0;right:-100%;width:280px;height:100vh;background:#0a0d10;z-index:600;
+  flex-direction:column;padding:80px 28px 28px;gap:22px;transition:right .35s cubic-bezier(.4,0,.2,1);border-left:1px solid #1e2830}
+.nav-drawer.open{right:0}
+.nav-drawer a{font-size:18px;font-weight:600;color:var(--mu);transition:color .2s}
+.nav-drawer a:hover{color:var(--tx)}
+.drawer-close{position:absolute;top:20px;right:20px;background:none;border:none;cursor:pointer;font-size:22px;color:var(--mu)}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;overflow:hidden;padding-top:80px}
+canvas#particles{position:absolute;inset:0;width:100%;height:100%;opacity:.7}
+.hero-overlay{position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 20% 30%,rgba(74,243,160,0.14),transparent),
+  radial-gradient(ellipse 60% 50% at 80% 70%,rgba(200,255,62,0.11),transparent),
+  radial-gradient(circle at 50% 50%,rgba(5,6,8,0.3),rgba(5,6,8,0.7))}
+.hero-inner{position:relative;z-index:2;width:var(--container);padding:100px 0 80px}
+.hero-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+  color:var(--mu);font-size:12.5px;margin-bottom:24px;backdrop-filter:blur(8px)}
+.kicker-dot{width:8px;height:8px;border-radius:50%;background:#c8ff3e;box-shadow:0 0 12px #c8ff3e;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px #c8ff3e}50%{box-shadow:0 0 20px #c8ff3e,0 0 40px rgba(200,255,62,0.4)}}
+.hero-title{font-size:clamp(48px,7vw,100px);font-weight:900;line-height:.92;letter-spacing:-.06em;margin-bottom:20px}
+.grad{background:linear-gradient(135deg,undefined,#c8ff3e,#4af3a0);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 4s ease infinite}
+@keyframes shimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+.hero-sub{font-size:18px;color:var(--mu);line-height:1.6;max-width:520px;margin-bottom:32px}
+.hero-acts{display:flex;gap:14px;flex-wrap:wrap}
+.btn-hero-p{display:inline-flex;align-items:center;gap:9px;padding:16px 28px;border-radius:var(--rsm);
+  background:linear-gradient(135deg,#c8ff3e,#4af3a0);color:#050608;font-weight:800;font-size:15px;
+  box-shadow:0 16px 40px rgba(74,243,160,0.28);transition:transform .2s,box-shadow .2s}
+.btn-hero-p:hover{transform:translateY(-2px);box-shadow:0 22px 50px rgba(74,243,160,0.38)}
+.btn-hero-s{display:inline-flex;align-items:center;gap:9px;padding:16px 28px;border-radius:var(--rsm);
+  border:1.5px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);backdrop-filter:blur(8px);
+  color:var(--tx);font-weight:700;font-size:15px;transition:all .2s}
+.btn-hero-s:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22)}
+.scroll-chev{display:flex;justify-content:center;margin-top:48px;animation:bounce 2.2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+.scroll-chev svg{color:var(--mu)}
+
+/* HERO CARD (right side) */
+.hero-card{background:linear-gradient(160deg,rgba(15,19,24,1),rgba(5,6,8,0.95));
+  border:1px solid rgba(255,255,255,0.09);border-radius:var(--r);padding:28px;box-shadow:var(--sh)}
+.hc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.hc-badge{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--mu);margin-bottom:6px}
+.hc-title{font-size:24px;font-weight:900;letter-spacing:-.04em;color:var(--tx)}
+.hc-icon{width:52px;height:52px;border-radius:16px;background:rgba(200,255,62,0.12);
+  border:1px solid rgba(200,255,62,0.2);display:grid;place-items:center;font-size:22px;color:#c8ff3e}
+.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.proof{padding:14px;border-radius:var(--rxs);background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06)}
+.proof strong{display:block;font-size:26px;font-weight:900;letter-spacing:-.04em;color:#c8ff3e}
+.proof span{font-size:11px;color:var(--mu);display:block;margin-top:3px}
+
+/* SECTIONS */
+.section{padding:100px 0}
+.section-head{text-align:center;margin-bottom:60px}
+.section-head h2{font-size:clamp(36px,5vw,58px);font-weight:900;letter-spacing:-.05em;line-height:1}
+.section-head p{font-size:16px;color:var(--mu);max-width:560px;margin:16px auto 0;line-height:1.65}
+.eyebrow{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:#c8ff3e;margin-bottom:12px}
+.container{width:var(--container);margin:0 auto}
+
+/* STATS BAND */
+.stats-band{background:#0a0d10;border-top:1px solid #1e2830;border-bottom:1px solid #1e2830;padding:50px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat{padding:0 28px;text-align:center;position:relative}
+.stat:not(:last-child)::after{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);height:60%;width:1px;background:#1e2830}
+.stat strong{display:block;font-size:clamp(36px,5vw,56px);font-weight:900;letter-spacing:-.06em;color:#c8ff3e;
+  background:linear-gradient(135deg,#c8ff3e,#4af3a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:13px;color:var(--mu);display:block;margin-top:6px;text-transform:uppercase;letter-spacing:.1em}
+
+/* SERVICES */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.svc{padding:28px;border-radius:var(--r);background:rgba(15,19,24,1);border:1px solid rgba(255,255,255,0.06);
+  transition:transform .25s,box-shadow .25s,border-color .25s;transform-style:preserve-3d;cursor:default;
+  position:relative;overflow:hidden}
+.svc::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,255,62,0.06),transparent 60%);opacity:0;transition:opacity .3s}
+.svc:hover{transform:perspective(800px) translateZ(12px);box-shadow:0 24px 60px rgba(200,255,62,0.15),0 0 0 1px rgba(200,255,62,0.18);border-color:rgba(200,255,62,0.25)}
+.svc:hover::before{opacity:1}
+.svc-icon{width:52px;height:52px;border-radius:16px;background:rgba(200,255,62,0.1);border:1px solid rgba(200,255,62,0.18);
+  display:grid;place-items:center;margin-bottom:18px;color:#c8ff3e;transition:all .3s}
+.svc:hover .svc-icon{background:rgba(200,255,62,0.18);transform:scale(1.08)}
+.svc h3{font-size:17px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+.svc p{font-size:13.5px;color:var(--mu);line-height:1.6}
+.svc-emoji{font-size:22px;display:block;margin-bottom:14px}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+.about-content{padding:40px;border-radius:var(--r);background:rgba(15,19,24,1);border:1px solid rgba(255,255,255,0.07)}
+.about-content h3{font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-.05em;line-height:1.08;margin-bottom:20px}
+.about-content p{color:var(--mu);line-height:1.75;font-size:15px;white-space:pre-line}
+.highlights-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.hl{padding:12px 16px;border-radius:var(--rxs);background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
+  font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.hl::before{content:"✓";color:#c8ff3e;font-weight:900;font-size:14px}
+.about-art{position:relative;overflow:hidden;border-radius:var(--r);min-height:400px;
+  background:radial-gradient(circle at 25% 25%,rgba(200,255,62,0.2),transparent 35%),
+  radial-gradient(circle at 75% 75%,rgba(74,243,160,0.22),transparent 35%),
+  linear-gradient(160deg,#0a0d10,#050608)}
+.art-ring{position:absolute;inset:32px;border-radius:24px;border:1px solid rgba(200,255,62,0.2)}
+.art-ring-inner{position:absolute;inset:64px;border-radius:18px;border:1px solid rgba(74,243,160,0.15)}
+.art-orb1{position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(200,255,62,0.18);filter:blur(40px);top:-20px;left:-20px}
+.art-orb2{position:absolute;width:140px;height:140px;border-radius:50%;background:rgba(74,243,160,0.2);filter:blur(35px);bottom:-10px;right:-10px}
+.art-dots{position:absolute;inset:80px;background-image:radial-gradient(rgba(255,255,255,0.1) 1.5px,transparent 1.5px);background-size:22px 22px;border-radius:16px;opacity:.6}
+.art-center{position:absolute;inset:0;display:grid;place-items:center}
+.art-num{font-size:80px;font-weight:900;letter-spacing:-.08em;
+  background:linear-gradient(135deg,#c8ff3e,#4af3a0);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.4}
+
+/* TESTIMONIALS */
+.testi-section{background:#0a0d10;border-top:1px solid #1e2830;border-bottom:1px solid #1e2830}
+.carousel-wrap{position:relative;overflow:hidden}
+.carousel-track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.carousel-slide{min-width:100%;padding:0 4px}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tcard{padding:28px;border-radius:var(--r);background:rgba(15,19,24,0.8);border:1px solid rgba(255,255,255,0.07);backdrop-filter:blur(8px)}
+.stars{color:undefined;font-size:18px;letter-spacing:2px;margin-bottom:14px}
+.tcard blockquote{font-size:15px;line-height:1.7;color:var(--mu);margin:0 0 20px;font-style:italic}
+.tcard blockquote::before{content:'"';font-size:40px;color:rgba(200,255,62,0.3);line-height:1;display:block;margin-bottom:-10px}
+.tauthor{display:flex;align-items:center;gap:12px}
+.tavatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,rgba(200,255,62,0.2),rgba(74,243,160,0.18));
+  border:1px solid rgba(200,255,62,0.2);display:grid;place-items:center;font-weight:900;font-size:16px;color:#c8ff3e}
+.tauthor-info strong{display:block;font-size:14px}
+.tauthor-info span{font-size:12px;color:var(--mu)}
+.carousel-dots{display:flex;justify-content:center;gap:8px;margin-top:28px}
+.cdot{width:8px;height:8px;border-radius:50%;background:#1e2830;border:none;cursor:pointer;padding:0;transition:all .3s}
+.cdot.on{background:#c8ff3e;width:24px;border-radius:4px;box-shadow:0 0 10px #c8ff3e}
+
+/* GALLERY */
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gitem{position:relative;overflow:hidden;border-radius:var(--rsm);min-height:200px;cursor:pointer;
+  background:linear-gradient(135deg,rgba(200,255,62,0.08),rgba(74,243,160,0.06));border:1px solid rgba(255,255,255,0.06)}
+.gitem:hover .gov{opacity:1}
+.gitem:hover{transform:scale(1.02);transition:transform .3s}
+.gitem-bg{position:absolute;inset:0;background:
+  radial-gradient(circle at var(--ox,30%) var(--oy,40%),rgba(200,255,62,0.25),transparent 60%),
+  linear-gradient(160deg,rgba(74,243,160,0.1),transparent)}
+.gitem:nth-child(2n) .gitem-bg{background:radial-gradient(circle at 70% 60%,rgba(74,243,160,0.25),transparent 60%),linear-gradient(160deg,rgba(200,255,62,0.1),transparent)}
+.gitem:nth-child(3n) .gitem-bg{background:radial-gradient(circle at 50% 30%,rgba(200,255,62,0.2),transparent 60%),linear-gradient(160deg,rgba(200,255,62,0.12),transparent)}
+.gitem-pattern{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px);background-size:28px 28px}
+.gitem-label{position:relative;z-index:2;padding:22px;height:100%;display:flex;align-items:flex-end}
+.gitem-label strong{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.gov{position:absolute;inset:0;background:rgba(200,255,62,0.15);opacity:0;transition:opacity .3s;display:grid;place-items:center}
+.gov-icon{font-size:32px;transform:scale(0.7);transition:transform .3s}
+.gitem:hover .gov-icon{transform:scale(1)}
+
+/* FAQ */
+.faq-list{display:grid;gap:12px;max-width:780px;margin:0 auto}
+.faq-item{border-radius:var(--rsm);background:rgba(15,19,24,1);border:1px solid rgba(255,255,255,0.07);overflow:hidden}
+.faq-q{width:100%;text-align:left;padding:20px 24px;background:none;border:none;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px;font-weight:600;color:var(--tx);
+  transition:background .2s}
+.faq-q:hover{background:rgba(255,255,255,0.03)}
+.faq-icon{color:#c8ff3e;font-size:20px;transition:transform .3s;flex-shrink:0}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1),padding .3s}
+.faq-a-inner{padding:0 24px;color:var(--mu);line-height:1.7;font-size:14px}
+.faq-item.open .faq-icon{transform:rotate(45deg)}
+.faq-item.open .faq-a{max-height:200px}
+.faq-item.open .faq-a-inner{padding:0 24px 20px}
+
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:20px}
+.ccard{padding:32px;border-radius:var(--r);background:rgba(15,19,24,1);border:1px solid rgba(255,255,255,0.07)}
+.cinfo-block{padding:16px 18px;border-radius:var(--rxs);background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);margin-bottom:12px}
+.cinfo-block strong{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#c8ff3e;margin-bottom:6px}
+.cinfo-block span,.cinfo-block a{color:var(--mu);font-size:14px;line-height:1.6}
+.cinfo-block a:hover{color:var(--tx)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+input.fi,textarea.fi{width:100%;padding:14px 18px;border-radius:var(--rxs);border:1px solid rgba(255,255,255,0.1);
+  background:rgba(5,6,8,0.8);color:var(--tx);outline:none;font:inherit;font-size:14px;
+  transition:border-color .2s}
+input.fi:focus,textarea.fi:focus{border-color:rgba(200,255,62,0.5)}
+textarea.fi{min-height:140px;resize:vertical;margin-bottom:12px}
+.btn-submit{width:100%;padding:16px;border-radius:var(--rsm);border:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;
+  background:linear-gradient(135deg,#c8ff3e,#4af3a0);color:#050608;
+  transition:opacity .2s,transform .2s}
+.btn-submit:hover{opacity:.88;transform:translateY(-1px)}
+
+/* FOOTER */
+footer{padding:48px 0;color:var(--mu)}
+.footer-box{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px;padding:36px 40px;
+  border-radius:var(--r);background:rgba(15,19,24,0.9);border:1px solid rgba(255,255,255,0.07)}
+.footer-brand{font-size:22px;font-weight:900;letter-spacing:-.04em;color:var(--tx);margin-bottom:8px}
+.footer-sub{font-size:13px;line-height:1.6;max-width:280px}
+.footer-col h4{font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:var(--tx);margin-bottom:14px}
+.footer-col a{display:block;margin-bottom:8px;font-size:13.5px;transition:color .2s}
+.footer-col a:hover{color:var(--tx)}
+.footer-bottom{text-align:center;font-size:12px;margin-top:20px;padding-top:20px;border-top:1px solid #1e2830}
+.social-row{display:flex;gap:12px;margin-top:16px}
+.social-btn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);
+  display:grid;place-items:center;transition:all .2s;color:var(--mu)}
+.social-btn:hover{background:rgba(200,255,62,0.12);border-color:rgba(200,255,62,0.25);color:#c8ff3e}
+
+/* WHATSAPP FLOAT */
+.wa-float{position:fixed;right:22px;bottom:22px;z-index:400;width:60px;height:60px;border-radius:50%;
+  background:#25d366;display:grid;place-items:center;box-shadow:0 14px 36px rgba(37,211,102,.38);
+  transition:transform .2s,box-shadow .2s;color:#fff;font-size:26px}
+.wa-float:hover{transform:scale(1.1);box-shadow:0 18px 44px rgba(37,211,102,.5)}
+
+/* REVEAL ANIMATIONS */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .65s cubic-bezier(.4,0,.2,1),transform .65s cubic-bezier(.4,0,.2,1)}
+.reveal.visible{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:.1s}.reveal-delay-2{transition-delay:.2s}.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}.reveal-delay-5{transition-delay:.5s}.reveal-delay-6{transition-delay:.6s}
+
+/* RESPONSIVE */
+@media(max-width:1000px){
+  .hero-layout,.about-grid,.contact-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .stats-grid .stat:nth-child(2)::after{display:none}
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .testi-grid{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-box{grid-template-columns:1fr}
+  .hero-card{display:none}
+}
+@media(max-width:700px){
+  nav .nav-links,.nav-cta{display:none}
+  .hamburger{display:flex}
+  .nav-drawer{display:flex}
+  .services-grid,.gallery-grid,.highlights-grid,.form-row{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .section{padding:70px 0}
+  .hero-inner{padding:80px 0 60px}
+  iframe{height:480px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<div id="loader">
+  <div class="ldr-ring"><div class="ldr-text">1</div></div>
+  <div class="ldr-sub">122</div>
+</div>
+
+<div id="prog"></div>
+
+<nav id="nav">
+  <div class="logo">
+    <div class="logo-mark">1</div>
+    <span>122</span>
+  </div>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a class="nav-cta" href="tel:8147018460">Join Now</a>
+  <button class="hamburger" id="hmb" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-drawer" id="drawer">
+  <button class="drawer-close" id="drawerClose">✕</button>
+  <a href="#services" onclick="closeDrawer()">Services</a>
+  <a href="#about" onclick="closeDrawer()">About</a>
+  <a href="#reviews" onclick="closeDrawer()">Reviews</a>
+  <a href="#contact" onclick="closeDrawer()">Contact</a>
+  <a class="nav-cta" href="tel:8147018460" style="width:fit-content;padding:12px 24px;border-radius:999px;background:linear-gradient(135deg,#c8ff3e,#4af3a0);color:#050608;font-weight:800">Join Now</a>
+</div>
+
+<header class="hero">
+  <canvas id="particles"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="hero-inner">
+    <div class="container">
+      <div class="hero-layout">
+        <div class="hero-copy reveal">
+          <div class="kicker"><span class="kicker-dot"></span>4.8/5 from 122 reviews</div>
+          <h1 class="hero-title">122<br><span class="grad">Train. Perform. Dominate.</span></h1>
+          <p class="hero-sub">Bangalore&#39;s premier fitness hub with expert trainers and cutting-edge equipment</p>
+          <div class="hero-acts">
+            <a class="btn-hero-p" href="tel:8147018460">Join Now →</a>
+            <a class="btn-hero-s" href="#contact">Book Free Trial</a>
+          </div>
+          <div class="scroll-chev">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="hero-card reveal reveal-delay-2">
+          <div class="hc-head">
+            <div>
+              <div class="hc-badge">Why choose us</div>
+              <div class="hc-title">122<br>Stands Out</div>
+            </div>
+            <div class="hc-icon">✦</div>
+          </div>
+          <div class="proof-grid">
+            
+            <div class="proof">
+              <strong class="count-target" data-target="4.8" data-suffix="/5">4.8/5</strong>
+              <span>Rating</span>
+            </div>
+            <div class="proof">
+              <strong class="count-target" data-target="122" data-suffix="">122</strong>
+              <span>Trusted Reviews</span>
+            </div>
+            <div class="proof">
+              <strong class="count-target" data-target="6 PM" data-suffix="">6 PM</strong>
+              <span>Opens Soon</span>
+            </div>
+            <div class="proof">
+              <strong class="count-target" data-target="8147018460" data-suffix="">8147018460</strong>
+              <span>Call Now</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="stats-band">
+  <div class="container">
+    <div class="stats-grid">
+      
+      <div class="stat reveal reveal-delay-1">
+        <strong class="count-target" data-target="4.8" data-suffix="/5">4.8/5</strong>
+        <span>Rating</span>
+      </div>
+      <div class="stat reveal reveal-delay-2">
+        <strong class="count-target" data-target="122" data-suffix="">122</strong>
+        <span>Trusted Reviews</span>
+      </div>
+      <div class="stat reveal reveal-delay-3">
+        <strong class="count-target" data-target="6 PM" data-suffix="">6 PM</strong>
+        <span>Opens Soon</span>
+      </div>
+      <div class="stat reveal reveal-delay-4">
+        <strong class="count-target" data-target="8147018460" data-suffix="">8147018460</strong>
+        <span>Call Now</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">What We Offer</p>
+      <h2>Services Built for<br><span class="grad">Real Results</span></h2>
+      <p>Bangalore&#39;s premier fitness hub with expert trainers and cutting-edge equipment</p>
+    </div>
+    <div class="services-grid">
+      
+      <article class="svc reveal reveal-delay-1">
+        <span class="svc-emoji">🏋️</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.5"/><path d="M16 10v6l4 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <h3>Weight Training</h3>
+        <p>Build strength with premium free weights</p>
+      </article>
+      <article class="svc reveal reveal-delay-2">
+        <span class="svc-emoji">🏃</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M6 26L16 6l10 20H6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 19h10" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>Cardio Zone</h3>
+        <p>Treadmills &amp; bikes for high-intensity workouts</p>
+      </article>
+      <article class="svc reveal reveal-delay-3">
+        <span class="svc-emoji">🎯</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32" fill="none"><rect x="8" y="8" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.5"/><path d="M12 16h8M16 12v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <h3>Functional Training</h3>
+        <p>Improve agility with dynamic circuits</p>
+      </article>
+      <article class="svc reveal reveal-delay-1">
+        <span class="svc-emoji">💪</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M16 4C9.4 4 4 9.4 4 16s5.4 12 12 12 12-5.4 12-12S22.6 4 16 4Z" stroke="currentColor" stroke-width="1.5"/><path d="M16 8v8l5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <h3>Personal Training</h3>
+        <p>Customized programs for all goals</p>
+      </article>
+      <article class="svc reveal reveal-delay-2">
+        <span class="svc-emoji">🧘</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M8 20l6-8 4 5 3-4 5 7H8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="22" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h3>Yoga &amp; Mobility</h3>
+        <p>Enhance flexibility in serene spaces</p>
+      </article>
+      <article class="svc reveal reveal-delay-3">
+        <span class="svc-emoji">🥗</span>
+        <div class="svc-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M16 4l2.5 7.5H26l-6.3 4.6 2.4 7.4L16 19l-6.1 4.5 2.4-7.4L6 11.5h7.5L16 4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+        <h3>Nutrition Guidance</h3>
+        <p>Science-backed diet plans for success</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about" style="background:rgba(10,13,16,0.6)">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-content reveal">
+        <p class="eyebrow">Our Story</p>
+        <h3>Where Bangalore&#39;s Elite Train to Excel</h3>
+        <p>122 redefines fitness in Bangalore with a performance-first approach. Our certified trainers deliver personalized attention in a hygienic, tech-equipped environment. Whether you&#39;re preparing for competition or building daily strength, our 24/7 facility supports your journey.
+
+From Olympic-grade weights to recovery zones, we combine discipline and innovation. Join a community that pushes limits and celebrates progress, one rep at a time.</p>
+        <div class="highlights-grid">
+          <div class="hl">4.8-star rated fitness experience</div><div class="hl">122+ satisfied Bangalore members</div><div class="hl">24/7 access for driven athletes</div><div class="hl">Expert trainers with competitive edge</div>
+        </div>
+        <div style="margin-top:28px">
+          <a class="btn-hero-p" href="tel:8147018460" style="font-size:14px;padding:14px 24px">Join Now →</a>
+        </div>
+      </div>
+      <div class="about-art reveal reveal-delay-2">
+        <div class="art-orb1"></div>
+        <div class="art-orb2"></div>
+        <div class="art-ring"></div>
+        <div class="art-ring-inner"></div>
+        <div class="art-dots"></div>
+        <div class="art-center">
+          <div class="art-num">4.8</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section testi-section" id="reviews">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Customer Stories</p>
+      <h2>What People<br><span class="grad">Say About Us</span></h2>
+    </div>
+    <div class="carousel-wrap reveal">
+      <div class="carousel-track" id="ttrack">
+        <div class="carousel-slide">
+          <div class="testi-grid">
+            
+              <article class="tcard">
+                <div class="stars">★★★★★</div>
+                <blockquote>Hygienic best place with experienced trainers and top equipment</blockquote>
+                <div class="tauthor">
+                  <div class="tavatar">RS</div>
+                  <div class="tauthor-info">
+                    <strong>Rahul Shetty</strong>
+                    <span>Powerlifter</span>
+                  </div>
+                </div>
+              </article>
+              <article class="tcard">
+                <div class="stars">★★★★★</div>
+                <blockquote>Trainers push you to improve with individual attention</blockquote>
+                <div class="tauthor">
+                  <div class="tavatar">NR</div>
+                  <div class="tauthor-info">
+                    <strong>Neha Reddy</strong>
+                    <span>Corporate Professional</span>
+                  </div>
+                </div>
+              </article>
+              <article class="tcard">
+                <div class="stars">★★★★★</div>
+                <blockquote>State-of-the-art gear that rivals international gyms</blockquote>
+                <div class="tauthor">
+                  <div class="tavatar">AM</div>
+                  <div class="tauthor-info">
+                    <strong>Arjun Menon</strong>
+                    <span>Fitness Enthusiast</span>
+                  </div>
+                </div>
+              </article>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-dots">
+        <button class="cdot on" onclick="goSlide(0)"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Gallery</p>
+      <h2>The Experience<br><span class="grad">Up Close</span></h2>
+    </div>
+    <div class="gallery-grid">
+      
+      <div class="gitem reveal reveal-delay-1">
+        <div class="gitem-bg"></div>
+        <div class="gitem-pattern"></div>
+        <div class="gitem-label"><strong>Strength Zone</strong></div>
+        <div class="gov"><span class="gov-icon">✦</span></div>
+      </div>
+      <div class="gitem reveal reveal-delay-2">
+        <div class="gitem-bg"></div>
+        <div class="gitem-pattern"></div>
+        <div class="gitem-label"><strong>Cardio Arena</strong></div>
+        <div class="gov"><span class="gov-icon">✦</span></div>
+      </div>
+      <div class="gitem reveal reveal-delay-3">
+        <div class="gitem-bg"></div>
+        <div class="gitem-pattern"></div>
+        <div class="gitem-label"><strong>Functional Training</strong></div>
+        <div class="gov"><span class="gov-icon">✦</span></div>
+      </div>
+      <div class="gitem reveal reveal-delay-1">
+        <div class="gitem-bg"></div>
+        <div class="gitem-pattern"></div>
+        <div class="gitem-label"><strong>Personal Training</strong></div>
+        <div class="gov"><span class="gov-icon">✦</span></div>
+      </div>
+      <div class="gitem reveal reveal-delay-2">
+        <div class="gitem-bg"></div>
+        <div class="gitem-pattern"></div>
+        <div class="gitem-label"><strong>Yoga Studio</strong></div>
+        <div class="gov"><span class="gov-icon">✦</span></div>
+      </div>
+      <div class="gitem reveal reveal-delay-3">
+        <div class="gitem-bg"></div>
+        <div class="gitem-pattern"></div>
+        <div class="gitem-label"><strong>Nutrition Hub</strong></div>
+        <div class="gov"><span class="gov-icon">✦</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:rgba(10,13,16,0.5)">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">FAQ</p>
+      <h2>Questions,<br><span class="grad">Answered Clearly</span></h2>
+    </div>
+    <div class="faq-list">
+      
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What are your evening hours?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">We open at 6pm daily with 24/7 access for members</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Do you offer free trials?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Yes! Book a 3-day trial session to experience our facilities</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Are trainers certified?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">All trainers hold National/International certifications</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How do you maintain hygiene?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">Disinfect equipment hourly and enforce strict cleanliness protocols</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Get in Touch</p>
+      <h2>Ready to Begin?<br><span class="grad">Let's Talk.</span></h2>
+    </div>
+    <div class="contact-grid">
+      <div class="ccard reveal">
+        <div class="cinfo-block">
+          <strong>Address</strong>
+          <span>1250, 1st floor 25B cross, 24th Main Rd, 2nd Sector, HSR Layout, Bengaluru, Karnataka 560102</span>
+        </div>
+        <div class="cinfo-block">
+          <strong>Phone</strong>
+          <a href="tel:8147018460">8147018460</a>
+        </div>
+        <div class="cinfo-block">
+          <strong>Hours</strong>
+          <span>Opens soon · 6 pm</span>
+        </div>
+        <div class="cinfo-block">
+          <strong>Rating</strong>
+          <span>4.8/5 from 122+ verified reviews</span>
+        </div>
+        <a href="https://wa.me/918147018460" target="_blank" style="display:flex;align-items:center;gap:10px;margin-top:16px;padding:14px 18px;border-radius:var(--rsm);background:#25d36615;border:1px solid #25d36630;color:#25d366;font-weight:700;font-size:14px;transition:all .2s" onmouseover="this.style.background='#25d36622'" onmouseout="this.style.background='#25d36615'">
+          💬 Chat on WhatsApp
+        </a>
+      </div>
+      <div class="ccard reveal reveal-delay-2">
+        <form onsubmit="event.preventDefault();alert('Message sent! We will get back to you shortly.')">
+          <div class="form-row">
+            <input class="fi" type="text" placeholder="Your Name" required/>
+            <input class="fi" type="tel" placeholder="Phone Number" required/>
+          </div>
+          <input class="fi" type="email" placeholder="Email Address (optional)" style="margin-bottom:12px"/>
+          <textarea class="fi" placeholder="Tell us what you need…" required></textarea>
+          <button class="btn-submit" type="submit">Join Now →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-box">
+      <div>
+        <div class="footer-brand">122</div>
+        <div class="footer-sub">Bangalore&#39;s premier fitness hub with expert trainers and cutting-edge equipment</div>
+        <div class="social-row">
+          <a class="social-btn" href="#" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="6" r="1.2" fill="currentColor"/></svg></a>
+          <a class="social-btn" href="#" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 2h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+          <a class="social-btn" href="https://wa.me/918147018460" aria-label="WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <a href="#services">Services</a>
+        <a href="#about">About Us</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="tel:8147018460">8147018460</a>
+        <a href="https://wa.me/918147018460">WhatsApp Chat</a>
+        <span style="font-size:13px;line-height:1.6;display:block">1250, 1st floor 25B cross, 24th Main Rd, 2nd Sector, HSR Layout, Bengaluru, Karnataka 560102</span>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 122 · Built with ❤️ for bangalore</div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/918147018460" target="_blank" aria-label="WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+</a>
+
+<script>
+(function(){
+  // LOADER
+  setTimeout(()=>{
+    const l=document.getElementById('loader');
+    l.style.opacity='0';
+    setTimeout(()=>l.remove(),650);
+  },2200);
+
+  // SCROLL PROGRESS
+  const prog=document.getElementById('prog');
+  window.addEventListener('scroll',()=>{
+    const h=document.documentElement;
+    prog.style.width=(window.scrollY/(h.scrollHeight-h.clientHeight)*100)+'%';
+    document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+  },{passive:true});
+
+  // CURSOR
+  const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+  let cx=0,cy=0;
+  if(window.innerWidth>900){
+    cur.style.opacity=1;cur2.style.opacity=1;
+    document.addEventListener('mousemove',e=>{
+      cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+      cx=e.clientX;cy=e.clientY;
+    });
+    setInterval(()=>{cur2.style.left=cx+'px';cur2.style.top=cy+'px';},60);
+    document.querySelectorAll('a,button').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{cur.style.width='24px';cur.style.height='24px';});
+      el.addEventListener('mouseleave',()=>{cur.style.width='14px';cur.style.height='14px';});
+    });
+  }
+
+  // CANVAS PARTICLES
+  const canvas=document.getElementById('particles');
+  const ctx=canvas.getContext('2d');
+  function resize(){canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;}
+  resize();
+  window.addEventListener('resize',resize,{passive:true});
+  const BRAND='#c8ff3e';
+  function hexToRgb(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return {r,g,b};}
+  const rgb=hexToRgb(BRAND.length===7?BRAND:'#4ef5c8');
+  const parts=Array.from({length:55},()=>({
+    x:Math.random()*canvas.width,y:Math.random()*canvas.height,
+    vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,
+    r:Math.random()*1.8+.5,life:Math.random()*Math.PI*2
+  }));
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    parts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.life+=.012;
+      if(p.x<0||p.x>canvas.width)p.vx*=-1;
+      if(p.y<0||p.y>canvas.height)p.vy*=-1;
+      const alpha=(.4+Math.sin(p.life)*.3);
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba('+rgb.r+','+rgb.g+','+rgb.b+','+alpha+')';ctx.fill();
+      parts.forEach(p2=>{
+        const d=Math.hypot(p.x-p2.x,p.y-p2.y);
+        if(d<110&&d>0){
+          ctx.beginPath();
+          ctx.globalAlpha=(1-d/110)*.18;
+          ctx.strokeStyle='rgb('+rgb.r+','+rgb.g+','+rgb.b+')';
+          ctx.lineWidth=.6;
+          ctx.moveTo(p.x,p.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+          ctx.globalAlpha=1;
+        }
+      });
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // REVEAL ON SCROLL
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});
+  },{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+  // COUNTER ANIMATION
+  function animCount(el){
+    const raw=el.dataset.target;
+    const suf=el.dataset.suffix||'';
+    const num=parseFloat(raw);
+    if(isNaN(num)){el.textContent=raw+suf;return;}
+    const isDecimal=raw.includes('.');
+    const dur=1800;
+    const start=performance.now();
+    const tick=now=>{
+      const p=Math.min((now-start)/dur,1);
+      const e=1-Math.pow(1-p,3);
+      const v=isDecimal?(Math.round(e*num*10)/10).toFixed(1):Math.floor(e*num);
+      el.textContent=v+suf;
+      if(p<1)requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  const countObs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){animCount(e.target);countObs.unobserve(e.target);}});
+  },{threshold:.5});
+  document.querySelectorAll('.count-target').forEach(el=>countObs.observe(el));
+
+  // SERVICE CARD 3D TILT
+  document.querySelectorAll('.svc').forEach(card=>{
+    card.addEventListener('mousemove',e=>{
+      const r=card.getBoundingClientRect();
+      const x=((e.clientX-r.left)/r.width-.5)*18;
+      const y=((e.clientY-r.top)/r.height-.5)*18;
+      card.style.transform='perspective(900px) rotateY('+x+'deg) rotateX('+(-y)+'deg) translateZ(12px)';
+    });
+    card.addEventListener('mouseleave',()=>{card.style.transform='';});
+  });
+
+  // FAQ ACCORDION
+  window.toggleFaq=function(btn){
+    const item=btn.closest('.faq-item');
+    const wasOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+    if(!wasOpen) item.classList.add('open');
+  };
+
+  // HAMBURGER
+  const hmb=document.getElementById('hmb'),drawer=document.getElementById('drawer');
+  window.closeDrawer=function(){drawer.classList.remove('open');};
+  if(hmb)hmb.addEventListener('click',()=>drawer.classList.toggle('open'));
+  const dc=document.getElementById('drawerClose');
+  if(dc)dc.addEventListener('click',closeDrawer);
+
+})();
+</script>
+</body>
+</html>
